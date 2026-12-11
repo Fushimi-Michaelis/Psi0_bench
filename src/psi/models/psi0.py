@@ -1730,7 +1730,7 @@ class Psi0Model(nn.Module):
 
     # load pretrained vlm+action head, and all the modules needed for predict_action
     @classmethod
-    def from_pretrained(cls, run_dir, ckpt_step, launch_config:LaunchConfig, device):
+    def from_pretrained(cls, run_dir, ckpt_step, launch_config:LaunchConfig, device, *, vlm_assets=QWEN3VL_VARIANT):
         if not os.path.exists(run_dir):
             raise ValueError(f"Pretrained model path {run_dir} does not exist.")
 
@@ -1741,7 +1741,7 @@ class Psi0Model(nn.Module):
         state_dict = load_file(file_path, device="cpu")
 
         # init empty vlm backbone from config only (skip loading base pretrained weights)
-        vlm_config = AutoConfig.from_pretrained(QWEN3VL_VARIANT)
+        vlm_config = AutoConfig.from_pretrained(vlm_assets)
         # Attention backend: flash_attention_2 on CUDA (if installed), sdpa on XPU/CPU.
         try:
             from transformers.utils import is_flash_attn_2_available
@@ -1794,7 +1794,7 @@ class Psi0Model(nn.Module):
         overwatch.info("loaded action head checkpoint successfully.")
 
         # load necessary modules
-        model.vlm_processor = AutoProcessor.from_pretrained(QWEN3VL_VARIANT)
+        model.vlm_processor = AutoProcessor.from_pretrained(vlm_assets)
         # model.tokenizer = model.vlm_processor.tokenizer
 
         if launch_config.model.noise_scheduler == "ddpm":

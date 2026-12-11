@@ -9,6 +9,7 @@ class Psi0ModelConfig(ModelConfig):
     ######################### hfm_action ############################
     # pretrained_model_name_or_path: str = "stabilityai/stable-diffusion-3-medium-diffusers"
     resnet_store_path: str | None = None # = "cache/checkpoints/resnet18/IN_1M_resnet18.pth"
+    resize_d3_action_head: bool = False
     pretrained_action_header_path: str | None = None
     # precomputed_text_encodings: str = "cache/precomputed_text_encodings.pkl"
     # ckpt_step: Optional[int] = None

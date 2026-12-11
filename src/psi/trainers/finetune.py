@@ -62,7 +62,7 @@ class FinetuneTrainer(Trainer):
             )  # (7,)
         else:
             self.loss_w = torch.tensor([1.0 / self.model_cfg.action_dim] * self.model_cfg.action_dim, dtype=torch.float32).to(self.device)
-        assert self.loss_w.sum() == 1.0, "Weights better sum to 1.0 to keep loss range consistent"
+        assert torch.isclose(self.loss_w.sum(), self.loss_w.new_tensor(1.0)), "Weights better sum to 1.0 to keep loss range consistent"
 
         if self.noise_scheduler_name == "ddpm":
             from diffusers.schedulers.scheduling_ddim import DDIMScheduler
@@ -335,7 +335,13 @@ class FinetuneTrainer(Trainer):
             from safetensors.torch import load_file
             ckpt_path = self.model_cfg.pretrained_action_header_path
             state_dict = load_file(f"{ckpt_path}/action_header.safetensors")
-            if (state_dict["action_proj_in.dec_pos"].shape[0] != self.model_cfg.action_chunk_size or
+            if self.model_cfg.resize_d3_action_head:
+                from psi.models.d3_weights import resize_d3_projections
+
+                resized = resize_d3_projections(state_dict, self.model.action_header.state_dict())
+                # An incompatible backbone must not silently train from random weights.
+                self.model.action_header.load_state_dict(resized, strict=True)
+            elif (state_dict["action_proj_in.dec_pos"].shape[0] != self.model_cfg.action_chunk_size or
                 state_dict["action_proj_out.linear.weight"].shape[0] != self.model_cfg.action_dim):
                 # only load transformer blocks
                 reduced_state_dict = {}
