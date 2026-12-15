@@ -20,9 +20,10 @@ def projections(width, horizon):
     return {name: torch.randn(shape) for name, shape in shapes.items()}
 
 
-def test_pretrained_overlap_and_new_coordinates():
-    source = projections(36, 16)
-    target = projections(55, 40)
+@pytest.mark.parametrize("source_width,source_steps", [(36, 16), (55, 40)])
+def test_pretrained_overlap_and_new_coordinates(source_width, source_steps):
+    source = projections(source_width, source_steps)
+    target = projections(55, 50)
     actual = resize_d3_projections(source, target)
     for name, original in source.items():
         overlap = tuple(slice(0, n) for n in original.shape)
@@ -35,11 +36,11 @@ def test_reject_incompatible_hidden_axis():
     source = projections(36, 16)
     source["action_proj_out.linear.weight"] = torch.randn(36, 6)
     with pytest.raises(ValueError, match="hidden dimension"):
-        resize_d3_projections(source, projections(55, 40))
+        resize_d3_projections(source, projections(55, 50))
 
 
 def test_reject_missing_pretrained_position_table():
     source = projections(36, 16)
     del source["action_proj_in.dec_pos"]
     with pytest.raises(ValueError, match="dec_pos"):
-        resize_d3_projections(source, projections(55, 40))
+        resize_d3_projections(source, projections(55, 50))

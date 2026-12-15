@@ -11,8 +11,8 @@ def compute(roots):
     bounds = {}
     for root in roots:
         info = json.loads((root / "meta/info.json").read_text())
-        if info["fps"] != 40:
-            raise ValueError(f"Expected 40 Hz in {root}")
+        if info["fps"] != 50:
+            raise ValueError(f"Expected 50 Hz in {root}")
         episodes = (root / "meta/episodes.jsonl").read_text().splitlines()
         if not episodes:
             raise ValueError(f"No training episodes in {root}")

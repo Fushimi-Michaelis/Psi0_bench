@@ -1,4 +1,4 @@
-"""D3 absolute actions at 40 Hz for the native Psi0 finetuning trainer."""
+"""D3 absolute actions at 50 Hz for the native Psi0 finetuning trainer."""
 import json
 from pathlib import Path
 from typing import Literal
@@ -19,15 +19,15 @@ class D3Repack(pt.LerobotRepackTransform):
     dataset_name: Literal["d3"] = "d3"
 
     def delta_timestamps(self, fps):
-        if fps != 40:
-            raise ValueError(f"D3 requires 40 Hz, got {fps} Hz")
+        if fps != 50:
+            raise ValueError(f"D3 requires 50 Hz, got {fps} Hz")
         # A camera without a temporal query is returned as the current CHW frame.
-        return {"action": [i / fps for i in range(40)]}
+        return {"action": [i / fps for i in range(50)]}
 
     def __call__(self, data, **kwargs):
         state = np.asarray(data["observation.state"], dtype=np.float32)
         actions = np.asarray(data["action"], dtype=np.float32)
-        if state.shape != (55,) or actions.shape != (40, 55):
+        if state.shape != (55,) or actions.shape != (50, 55):
             raise ValueError(f"Unexpected D3 state/action shapes: {state.shape}, {actions.shape}")
         if not np.isfinite(state).all() or not np.isfinite(actions).all():
             raise ValueError("Non-finite D3 state or target")
@@ -81,8 +81,8 @@ class D3Data(LerobotDataConfig):
 class D3Model(Psi0ModelConfig):
     odim: Literal[55] = 55
     action_dim: Literal[55] = 55
-    action_chunk_size: Literal[40] = 40
-    action_exec_horizon: Literal[40] = 40
+    action_chunk_size: Literal[50] = 50
+    action_exec_horizon: Literal[50] = 50
     observation_horizon: Literal[1] = 1
     n_cams: Literal[3] = 3
     n_conditions: int = 0
